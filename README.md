@@ -18,7 +18,11 @@ The commands will be translated to the corresponding Git Command.
 
 
 
-
+### Core List
+- [x] blob creation/saving
+    - [ ] blob loading
+- [ ] Tree creation
+- [ ] Commit creation
 ### Commands Completed
 - [x] relic sync
 - [ ] relic add
