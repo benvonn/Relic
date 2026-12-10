@@ -1,5 +1,5 @@
 #include "obj_storage.hpp"
-#include <zlib.h> // Must link with -lz
+#include <zlib.h>
 
 #include <fstream>
 #include <vector>
@@ -36,7 +36,7 @@ namespace {
     }
 }
 
-namespace BlobStorage {
+namespace objStorage {
 
     void saveSnapshot(const fs::path& filepath, const DirectorySnapshot& snapshot) {
         if (filepath.has_parent_path()) {

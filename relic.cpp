@@ -3,6 +3,7 @@
 #include <fstream>
 #include <string>
 #include <unordered_map>
+#include "obj_storage.hpp"
 
 namespace fs = std::filesystem;
 
@@ -27,7 +28,8 @@ int main() {
     
     init(USER_DIRECTORY);
 
-    fs::path ignoreFilePath = USER_DIRECTORY / ".reliquary" / "objects" / ".ignore";
+    fs::path objectsDir = USER_DIRECTORY / ".reliquary" / "objects";
+    fs::path ignoreFilePath = objectsDir / ".ignore";
     std:: ifstream inFile(ignoreFilePath);
     
     if (!inFile.is_open()){
@@ -42,9 +44,35 @@ int main() {
             ignore[line]++;
         }
     }
+        DirectorySnapshot snapshot;
+    for (const auto& entry : fs::recursive_directory_iterator(USER_DIRECTORY)) {
+        if (!entry.is_regular_file()) continue;
+
+        fs::path relPath = fs::relative(entry.path(), USER_DIRECTORY);
+        
+        std::string topLevel = relPath.begin()->string();
+        if (ignore.count(topLevel)) continue;
+
+        snapshot[relPath.generic_string()] = filemetadata{
+            entry.file_size(),
+            entry.last_write_time()
+        };
+    }
+    
+    try {
+        fs::path blobPath = objectsDir / "snapshot.blob";
+        objStorage::saveSnapshot(blobPath, snapshot);
+        std::cout << "Saved snapshot to: " << blobPath << "\n";
+    } catch (const std::exception& e) {
+        std::cerr << "Failed to save blob: " << e.what() << "\n";
+        return 1;
+    }
+
     for (const auto& [key, value] : ignore){
         std::cout << key << ": " << value << "\n ";
     }
+
+
 
 
 
