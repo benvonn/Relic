@@ -1,5 +1,5 @@
 # Relic: A git clone
-Relic is a git clone made with my homelab and learning/practicing C++ in mind. I was aiming to have version control even without github, so it will push and store into my servers.
+Relic is a git clone made with my homelab and learning/practicing Rust in mind. I was aiming to have version control even without github, so it will push and store into my servers.
 
 ## Commands
 The commands will be translated to the corresponding Git Command.
