@@ -9,3 +9,5 @@ path = "src/relic.rs"
 
 [dependencies]
 flate2 = "1"
+serde = { version = "1", features = ["derive"] }
+bincode = "1"
