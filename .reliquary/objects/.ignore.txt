@@ -1,0 +1,6 @@
+relic
+.vscode
+.reliquary
+relic
+.vscode
+.reliquary

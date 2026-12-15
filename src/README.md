@@ -19,7 +19,8 @@ The commands will be translated to the corresponding Git Command.
 
 
 ### Core List
-- [x] blob creation/saving
+- [x] blob creation
+    - [ ] blob saving 
     - [ ] blob loading
 - [ ] Tree creation
 - [ ] Commit creation
