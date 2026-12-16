@@ -1,21 +1,23 @@
-use crate::Directory_Snapshot;
+use crate::obj_storage::DirectorySnapshot;
+use crate::obj_storage::FileMetaData;
 use std::path::Path;
 use std::fs;
 use std::io;
 use std::time::UNIX_EPOCH;
 
-pub fn save_snapshot(filepath: &Path) -> io::Result<file_meta_data> {
+pub fn save_snapshot(filepath: &Path) -> io::Result<FileMetaData> {
     let meta = fs::metadata(filepath)?;
 
-    let to_ms = lt: std::io::Result<std::time::SystemTime> | {
+    let to_ms = |t: std::io::Result<std::time::SystemTime> | {
         t.ok()
             .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-            .map(|d| d.as_milis() as u64)
+            .map(|d| d.as_millis() as u64)
             .unwrap_or(0)
     };
 
-    Ok(file_meta_data {
-         name: path.file_name()
+    Ok(FileMetaData {
+         name: filepath
+             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default(),
         size: meta.len(),
