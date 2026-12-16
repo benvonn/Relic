@@ -5,7 +5,7 @@ use std::path::Path;
 use std::env;
 mod obj_storage;
 mod meta_snapshot;
-use obj_storage::Directory_Snapshot;
+use obj_storage::DirectorySnapshot;
 
 
 
@@ -25,11 +25,23 @@ fn sync(current_dir: &Path) -> std::io::Result<()>{
 
 fn main(){
     let user_dir = env::current_dir().expect("Could not determine working directory");
-    let snapshot:  Directory_Snapshot = HashMap::new();
-    meta_snapshot::save_snapshot(Path::new(".reliquary"), &snapshot);
-
     if let Err(e) = sync(&user_dir) {
         eprintln!("init Failed: {e}");
         std::process::exit(1);
     }
+
+    let snapshot_path = Path::new(".reliquary");
+    match meta_snapshot::save_snapshot(snapshot_path) {
+        Ok(meta) => {
+            println!("{meta:?}");
+            // actually persist it
+            let bytes = bincode::serialize(&meta).expect("serialize failed");
+            if let Err(e) = std::fs::write(".reliquary/objects/.reliquary.meta", bytes) {
+                eprintln!("failed to write snapshot: {e}");
+            }
+        }
+        Err(e) => eprintln!("snapshot failed: {e}"),
+    }
+
+
 }

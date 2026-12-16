@@ -1,14 +1,12 @@
+use serde::{Serialize, Deserialize};
 use std::collections::HashMap;
-use std::time::SystemTime;
-
 
 #[derive(Serialize, Deserialize, Debug, Clone)]
-pub struct file_meta_data {
+pub struct FileMetaData {
+    pub name: String,
     pub size: u64,
-    pub created_time: SystemTime,
-    pub last_modified_time: SystemTime,
-    pub is_dir: bool
-
+    pub modified_ms: u64,
+    pub is_dir: bool,
 }
 
-pub type Directory_Snapshot = HashMap<String, file_meta_data>;
+pub type DirectorySnapshot = HashMap<String, FileMetaData>;
