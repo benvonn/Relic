@@ -6,11 +6,12 @@ use std::env;
 mod obj_storage;
 mod meta_snapshot;
 use obj_storage::DirectorySnapshot;
-
+use meta_snapshot::hash_hex;
 
 
 fn sync(current_dir: &Path) -> std::io::Result<()>{
-    let dir = current_dir.join(".reliquary").join("objects");
+    let reliquary = current_dir.join(".reliquary");
+    let dir = reliquary.join("objects");
     std::fs::create_dir_all(&dir)?;
     let mut ignore_file = std::fs::OpenOptions::new()
                             .create(true)
@@ -20,6 +21,17 @@ fn sync(current_dir: &Path) -> std::io::Result<()>{
     writeln!(ignore_file, ".vscode")?;
     writeln!(ignore_file, ".reliquary")?;
 
+    let meta = meta_snapshot::save_snapshot(&reliquary)?;
+    let bytes = bincode::serialize(&meta)
+        .map_err(|e|
+        std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+    let hash = hash_hex(&bytes);
+    let path = dir.join(&hash);
+
+    if !path.exists(){
+        std::fs::write(&path, &bytes)?;
+    }
+
     Ok(())
 }
 
@@ -28,19 +40,6 @@ fn main(){
     if let Err(e) = sync(&user_dir) {
         eprintln!("init Failed: {e}");
         std::process::exit(1);
-    }
-
-    let snapshot_path = Path::new(".reliquary");
-    match meta_snapshot::save_snapshot(snapshot_path) {
-        Ok(meta) => {
-            println!("{meta:?}");
-            // actually persist it
-            let bytes = bincode::serialize(&meta).expect("serialize failed");
-            if let Err(e) = std::fs::write(".reliquary/objects/.reliquary.meta", bytes) {
-                eprintln!("failed to write snapshot: {e}");
-            }
-        }
-        Err(e) => eprintln!("snapshot failed: {e}"),
     }
 
 
