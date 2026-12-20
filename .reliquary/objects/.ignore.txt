@@ -1,3 +1,0 @@
-relic
-.vscode
-.reliquary
