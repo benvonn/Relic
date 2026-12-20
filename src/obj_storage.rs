@@ -7,6 +7,7 @@ pub struct FileMetaData {
     pub size: u64,
     pub modified_ms: u64,
     pub is_dir: bool,
+    pub blob_id: String,
 }
 
 pub type DirectorySnapshot = HashMap<String, FileMetaData>;
